@@ -23,7 +23,7 @@ bot.command('pair', async (ctx)=>{
     const { state, saveCreds } = await useMultiFileAuthState(`./session_${number}_${Date.now()}`);
     const sock = makeWASocket({ auth: state, printQRInTerminal: false, browser: ['Carlos XMD','Chrome','1.0'] });
     sock.ev.on('creds.update', saveCreds);
-    await delay(3000);
+    await delay(10000);
     if(!sock.authState.creds.registered){
       let code = await sock.requestPairingCode(number);
       code = code?.match(/.{1,4}/g)?.join('-') || code;
