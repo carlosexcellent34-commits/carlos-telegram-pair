@@ -20,7 +20,7 @@ bot.command('pair', async (ctx)=>{
   number = number.replace(/[^0-9]/g,'');
   await ctx.reply(`⏳ Generating code for ${number}... wait small`);
   try{
-    const { state, saveCreds } = await useMultiFileAuthState(`./session_${number}`);
+    const { state, saveCreds } = await useMultiFileAuthState(`./session_${number}_${Date.now()}`);
     const sock = makeWASocket({ auth: state, printQRInTerminal: false, browser: ['Carlos XMD','Chrome','1.0'] });
     sock.ev.on('creds.update', saveCreds);
     await delay(3000);
