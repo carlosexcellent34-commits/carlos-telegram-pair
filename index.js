@@ -42,7 +42,7 @@ bot.command('pair', async (ctx)=>{
       await ctx.reply('This number don pair before.');
     }
     // Close socket make e no hang
-    setTimeout(()=>{ try{ sock.end(); }catch(e){} }, 5000);
+    setTimeout(()=>{ try{ sock.end(); }catch(e){} }, 90000);
   } catch(e){
     console.log(e);
     await ctx.reply('❌ Error! Try again in 1 min. Make sure number correct.');
