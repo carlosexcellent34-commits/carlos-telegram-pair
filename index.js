@@ -1,6 +1,6 @@
 const { Telegraf } = require('telegraf');
 const express = require('express');
-const { default: makeWASocket, useMultiFileAuthState, delay } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, delay, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 if(!BOT_TOKEN){ console.log('No TELEGRAM_BOT_TOKEN!'); process.exit(1); }
@@ -20,17 +20,29 @@ bot.command('pair', async (ctx)=>{
   number = number.replace(/[^0-9]/g,'');
   await ctx.reply(`⏳ Generating code for ${number}... wait small`);
   try{
-    const { state, saveCreds } = await useMultiFileAuthState(`./session_${number}_${Date.now()}`);
-    const sock = makeWASocket({ auth: state, printQRInTerminal: false, browser: ['Carlos XMD','Chrome','1.0'] });
+    const { version } = await fetchLatestBaileysVersion();
+    const { state, saveCreds } = await useMultiFileAuthState(`./session_${number}`);
+    const sock = makeWASocket({
+      version,
+      auth: state,
+      printQRInTerminal: false,
+      browser: ['Chrome','Chrome','120.0.0.0'],
+      syncFullHistory: false
+    });
     sock.ev.on('creds.update', saveCreds);
-    await delay(10000);
+
+    // Wait for socket to connect small
+    await delay(5000);
+
     if(!sock.authState.creds.registered){
       let code = await sock.requestPairingCode(number);
       code = code?.match(/.{1,4}/g)?.join('-') || code;
-      await ctx.reply(`✅ YOUR PAIR CODE:\n\n*${code}*\n\nGo WhatsApp > Linked Devices > Link with phone number > Put this code\n\nE go expire in 1 min, if e expire do /pair again`, {parse_mode:'Markdown'});
+      await ctx.reply(`✅ YOUR PAIR CODE:\n\n*${code}*\n\nGo WhatsApp > Linked Devices > Link with phone number > Put this code\n\nE go expire in 1 min`, {parse_mode:'Markdown'});
     } else {
       await ctx.reply('This number don pair before.');
     }
+    // Close socket make e no hang
+    setTimeout(()=>{ try{ sock.end(); }catch(e){} }, 5000);
   } catch(e){
     console.log(e);
     await ctx.reply('❌ Error! Try again in 1 min. Make sure number correct.');
